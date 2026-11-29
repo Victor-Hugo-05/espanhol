@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
-    /* Pequeno atalho para novos testes de português */
+    /* Atalhos da página inicial */
     .tests-mini {
       width: 102px; height: 102px; padding: 8px; border-radius: 19px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -21,15 +21,16 @@
       outline: 3px solid rgba(255,255,255,.65);
     }
     .tests-mini-icon { font-size: 28px; line-height: 1; }
-    .profile-mini { right: 132px; } .lessons-mini { right:244px; }
-    @media(max-width:600px){ .tests-mini{position:static;width:auto;height:auto;min-width:100px;padding:12px;flex-direction:row;} .quick-links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:14px;} }
+    .vocab-mini { right:132px; } .profile-mini { right:244px; } .lessons-mini { right:356px; }
+    @media(max-width:760px){ body.home{flex-direction:column;} body.home #site-language-picker{position:relative;top:auto;left:auto;margin:12px auto;flex-shrink:0;}  .tests-mini{position:static;width:auto;height:auto;min-width:100px;padding:12px;flex-direction:row;} .quick-links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:14px;} }
   </style>
 </head>
 <body class="home">
   <nav class="quick-links" aria-label="Atalhos">
   <a class="tests-mini lessons-mini" href="aulas.html"><span class="tests-mini-icon" aria-hidden="true">📅</span><span>Marcar aulas</span></a>
   <a class="tests-mini profile-mini" href="perfil.html" aria-label="Meu perfil"><span class="tests-mini-icon" aria-hidden="true">👤</span><span>Meu perfil</span></a>
-  <a class="tests-mini" href="testes.html" aria-label="Testes de vocabulário francês-português">
+  <a class="tests-mini vocab-mini" href="testes.html" aria-label="Vocabulários"><span class="tests-mini-icon" aria-hidden="true">📚</span><span>Vocabulários</span></a>
+  <a class="tests-mini" href="testes-gerais.html" aria-label="Testes">
     <span class="tests-mini-icon" aria-hidden="true">🧪</span>
     <span>Testes</span>
   </a>
@@ -82,6 +83,6 @@
     function goToErrorDetective() { window.location.href = "detetive-erros.html"; }
     function goToQuienEsQuien() { window.location.href = "juegos/quien-es-quien/index.html"; }
   </script>
-<script src="site-language.js?v=20261128-1" defer></script>
+<script src="site-language.js?v=20261129-vocab" defer></script>
 </body>
 </html>
