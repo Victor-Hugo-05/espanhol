@@ -78,7 +78,7 @@
   .ranking-details{margin-top:14px;border-top:1px solid #e5e4fc;padding-top:12px}.ranking-details summary{cursor:pointer;font-weight:bold;color:#514eaf}.leaderboard-scroll{overflow:auto}.leaderboard-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.leaderboard-table th,.leaderboard-table td{padding:9px;text-align:left;border-bottom:1px solid #eee;white-space:nowrap}.leaderboard-me{background:#e8e5ff;font-weight:bold}</style>
 </head>
 <body>
-  <main class="page">
+  <main id="germanVocabPage" class="page hidden">
     <a class="back" href="index.html">← Voltar ao início</a>
     <p id="profileProgressStatus" role="status" style="color:#514eaf;margin:8px 0">Carregando progresso… <a href="perfil.html">Meu perfil</a></p>
     <section class="vocab-rank" aria-labelledby="eloTitle">
@@ -122,13 +122,12 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-  <script src="profiles-client.js?v=20261126-vocab2"></script>
+  <script src="profiles-client.js?v=20261129-german-private"></script>
   <script src="vocab-ranks-v2.js?v=1"></script>
-  <script src="testes-vocab-alemao-data.js"></script>
   <script>
     (function () {
       "use strict";
-      let units = window.GERMAN_VOCAB_UNITS || [];
+      let units = [];
       const $ = (id) => document.getElementById(id);
       const selection = $("unitSelection"), exercise = $("exercise"), grid = $("unitGrid");
       const answer = $("answer"), feedback = $("feedback"), next = $("next"), check = $("check");
@@ -286,8 +285,16 @@
         }
       });
       (async function init(){
+        await profile?.ready;
+        if(!profile?.canAccessGerman){location.replace("testes.html");return;}
+        profile.client.auth.onAuthStateChange(()=>{if(!profile.canAccessGerman){$("germanVocabPage").classList.add("hidden");game=null;location.replace("testes.html");}});
         try {
-          await profile?.ready;
+          await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="testes-vocab-alemao-data.js";script.onload=resolve;script.onerror=reject;document.head.append(script);});
+          units=window.GERMAN_VOCAB_UNITS||[];
+        }catch(e){console.warn("Falha ao carregar vocabulário:",e);}
+        if(!profile.canAccessGerman){location.replace("testes.html");return;}
+        $("germanVocabPage").classList.remove("hidden");
+        try {
           if(!profile || profile.error) throw new Error("Indisponível");
           accountId=profile.user?.id||null;accountMode=!!accountId;
           if(accountMode){cloudStats=await profile.load("de")||{};rankAccountReady=true;status("Progresso vinculado à sua conta.");}
@@ -320,6 +327,6 @@
       })();
     }());
   </script>
-<script src="site-language.js?v=20261129-vocab" defer></script>
+<script src="site-language.js?v=20261129-german-private" defer></script>
 </body>
 </html>

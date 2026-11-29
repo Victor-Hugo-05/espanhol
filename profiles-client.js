@@ -43,5 +43,5 @@
     const edits=new Map(data.map(row=>[row.unit_id,row]));
     return base.map(unit=>{const edit=edits.get(unit.id);return edit?{...unit,titulo:edit.title,palavras:edit.words}:unit;});
   }
-  window.LanguageProfiles = {vocabulary,get isEditor(){return session?.user.id===editorId;},client,ready,load,save,get user(){return session?.user || null;},get error(){return error;}};
+  window.LanguageProfiles = {vocabulary,get canAccessGerman(){return !error && session?.user?.email?.trim().toLowerCase()==="victorhugopaivamejia@gmail.com";},get isEditor(){return session?.user.id===editorId;},client,ready,load,save,get user(){return session?.user || null;},get error(){return error;}};
 })();

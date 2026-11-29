@@ -90,7 +90,7 @@
       <h1 class="title">📚 Vocabulários</h1>
       <nav class="language-tabs" aria-label="Escolha o idioma do vocabulário">
         <a class="language-tab" href="testes.html" aria-current="page">🇧🇷 Português</a>
-        <a class="language-tab" href="testes-alemao.html">🇩🇪 Alemão</a>
+        <a id="germanVocabTab" class="language-tab hidden" href="testes-alemao.html">🇩🇪 Alemão</a>
       </nav>
       <p class="subtitle">Vocabulário português–francês para a vida no Brasil. Estude uma unidade de cada vez: leia a palavra em francês e escreva a tradução em português.</p>
       <div class="summary">40 unidades · 25 palavras por unidade · 1.000 palavras no total · substantivos, verbos, adjetivos e advérbios</div>
@@ -122,7 +122,7 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-  <script src="profiles-client.js?v=20261126-vocab2"></script>
+  <script src="profiles-client.js?v=20261129-german-private"></script>
   <script src="vocab-ranks-v2.js?v=1"></script>
   <script src="testes-vocab-data.js"></script>
   <script>
@@ -283,13 +283,14 @@
       (async function init(){
         try {
           await profile?.ready;
+          $("germanVocabTab").classList.toggle("hidden",!profile?.canAccessGerman);
           if(!profile || profile.error) throw new Error("Indisponível");
           accountId=profile.user?.id||null;accountMode=!!accountId;
           if(accountMode){cloudStats=await profile.load("pt")||{};rankAccountReady=true;status("Progresso vinculado à sua conta.");}
           else status("Modo visitante · progresso neste navegador.");
         }catch(e){status(accountMode?"Progresso da conta indisponível. Você pode tentar salvar novas conclusões.":"Contas indisponíveis · modo visitante.");}
         renderRank(); refreshLeaderboard();
-        if(profile?.client)profile.client.auth.onAuthStateChange((_event,session)=>{if((session?.user.id||null)!==accountId)setTimeout(()=>location.reload(),0);});
+        if(profile?.client)profile.client.auth.onAuthStateChange((_event,session)=>{$("germanVocabTab").classList.toggle("hidden",!profile.canAccessGerman);if((session?.user.id||null)!==accountId)setTimeout(()=>location.reload(),0);});
         try {
           if(typeof profile?.vocabulary!=="function") throw new Error("Cliente de vocabulário não carregado");
           units=await profile.vocabulary("pt",units);
@@ -315,6 +316,6 @@
       })();
     }());
   </script>
-<script src="site-language.js?v=20261129-vocab" defer></script>
+<script src="site-language.js?v=20261129-german-private" defer></script>
 </body>
 </html>
