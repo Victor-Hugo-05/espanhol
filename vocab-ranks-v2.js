@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const tiers=["Bronze","Prata","Ouro","Platina","Diamante","Mestre"], roman=["I","II","III","IV"], totals={pt:40,de:120};
+const tiers=["Bronze","Prata","Ouro","Platina","Diamante","Mestre"], roman=["I","II","III","IV"], totals={pt:40,de:120,es:40};
 function countRows(stats,total){
  let count=0;
  for(let start=1;start+4<=total;start+=5){
@@ -29,7 +29,7 @@ function render(container,stats,language){
  const detail=document.createElement("p");detail.textContent=rows+" de "+total+" filas gabaritadas · "+(rows*125)+" acertos nas filas completas";
  const target=document.createElement("p");target.textContent=rows<total?"Próxima patente: "+next.name+" · mais uma fila com 125/125.":"Todas as filas disponíveis foram gabaritadas!";
  info.append(title,detail,target);hero.append(info);container.append(hero);
- const summary=document.createElement("p");summary.className="rank-summary";summary.textContent=(language==="pt"?"🇧🇷 Português":"🇩🇪 Alemão")+" · "+rows+"/"+total+" filas";container.append(summary);
+ const summary=document.createElement("p");summary.className="rank-summary";summary.textContent=({pt:"🇧🇷 Português",de:"🇩🇪 Alemão",es:"🇪🇸 Espanhol"}[language])+" · "+rows+"/"+total+" filas";container.append(summary);
  const ladder=document.createElement("div");ladder.className="rank-ladder";
  tiers.forEach((name,i)=>{const entry=document.createElement("div");entry.className="rank-tier";if(!r.prestige&&i>r.tier)entry.classList.add("rank-future");entry.append(badge(i,r.tier===i?r.division:(r.prestige||i<r.tier?4:0)));const label=document.createElement("strong");label.textContent=name;entry.append(label);ladder.append(entry);});container.append(ladder);
 }

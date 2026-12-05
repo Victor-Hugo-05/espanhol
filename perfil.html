@@ -10,7 +10,7 @@
 <script>window.profileAuthHash = location.hash;</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="profiles-client.js?v=20261129-german-private"></script>
-<script src="vocab-ranks-v2.js?v=1"></script>
+<script src="vocab-ranks-v2.js?v=20261205-es"></script>
 </head>
 <body><main>
 <a href="index.html">← Voltar ao início</a> · <a href="aulas.html">📅 Marcar aulas</a>
@@ -37,8 +37,9 @@
 <form id="recovery" hidden><label for="newPassword">Nova senha (mínimo 8 caracteres)</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"><button>Atualizar senha</button></form>
 </section>
 <section id="vocabAdmin" hidden><h2>Administração</h2><p>Corrija palavras e traduções dos exercícios.</p><a href="editar-vocabulario.html">✏️ Editar vocabulário</a></section>
-<section id="dashboard" hidden><h2>Meu progresso</h2><p id="progressStatus" role="status"></p><h3>Patentes</h3><h4>🇧🇷 Português</h4><div id="rankPanel" aria-live="polite"></div><div id="germanRankSection" hidden><h4>🇩🇪 Alemão</h4><div id="rankPanelDe" aria-live="polite"></div></div><p>Uma fila corresponde a cinco unidades consecutivas (125/125 na melhor tentativa de cada unidade). A ordem não importa.</p><div class="stats">
+<section id="dashboard" hidden><h2>Meu progresso</h2><p id="progressStatus" role="status"></p><h3>Patentes</h3><h4>🇧🇷 Português</h4><div id="rankPanel" aria-live="polite"></div><h4>🇪🇸 Espanhol</h4><div id="rankPanelEs" aria-live="polite"></div><div id="germanRankSection" hidden><h4>🇩🇪 Alemão</h4><div id="rankPanelDe" aria-live="polite"></div></div><p>Uma fila corresponde a cinco unidades consecutivas (125/125 na melhor tentativa de cada unidade). A ordem não importa.</p><div class="stats">
 <div class="stat">🇧🇷 Português<strong id="pt">—</strong><progress id="ptBar" max="40" value="0"></progress><p id="ptScore"></p><a href="testes.html">Praticar português</a></div>
+<div class="stat">🇪🇸 Espanhol<strong id="es">—</strong><progress id="esBar" max="40" value="0"></progress><p id="esScore"></p><a href="testes-espanhol.html">Praticar espanhol</a></div>
 <div id="germanProgressSection" class="stat" hidden>🇩🇪 Alemão<strong id="de">—</strong><progress id="deBar" max="120" value="0"></progress><p id="deScore"></p><a href="testes-alemao.html">Praticar alemão</a></div>
 </div></section>
 </main><script>
@@ -64,15 +65,15 @@ async function render(){
  $("account").textContent=user.email;
  $("displayName").value=user.user_metadata?.display_name||"";$("rankOptOut").checked=user.user_metadata?.leaderboard_opt_out===true;$("rankShowName").checked=user.user_metadata?.leaderboard_show_name===true;
  $("progressStatus").textContent="Carregando progresso…";
- $("rankPanel").textContent="Carregando patente…";$("rankPanelDe").textContent="Carregando patente…";
- for(const lang of ["pt","de"]){$(lang).textContent="—";$(lang+"Bar").value=0;$(lang+"Score").textContent="";}
+ $("rankPanel").textContent="Carregando patente…";$("rankPanelDe").textContent="Carregando patente…";$("rankPanelEs").textContent="Carregando patente…";
+ for(const lang of ["pt","de","es"]){$(lang).textContent="—";$(lang+"Bar").value=0;$(lang+"Score").textContent="";}
  try{
- const results=await Promise.all([api.load("pt"),germanAllowed?api.load("de"):Promise.resolve(null)]);
+ const results=await Promise.all([api.load("pt"),germanAllowed?api.load("de"):Promise.resolve(null),api.load("es")]);
  if(api.user?.id!==user.id||germanAllowed!==(!!api.canAccessGerman&&!recoveryMode))return;
- (germanAllowed?["pt","de"]:["pt"]).forEach((lang,i)=>{const entries=Object.values(results[i]||{}),n=entries.length,max=i===0?40:120;$(lang).textContent=n+" / "+max+" unidades";$(lang+"Bar").value=n;$(lang+"Score").textContent=n?"Média dos melhores resultados: "+Math.round(entries.reduce((sum,row)=>sum+row.best,0)/n/25*100)+"%":"Nenhuma unidade concluída ainda.";});
- if(window.LanguageRanks){window.LanguageRanks.render($("rankPanel"),results[0],"pt");if(germanAllowed)window.LanguageRanks.render($("rankPanelDe"),results[1],"de");}else{$("rankPanel").textContent="Patentes indisponíveis. Atualize a página.";} 
+ (germanAllowed?["pt","de","es"]:["pt","es"]).forEach(lang=>{const entries=Object.values(results[["pt","de","es"].indexOf(lang)]||{}),n=entries.length,max=lang==="de"?120:40;$(lang).textContent=n+" / "+max+" unidades";$(lang+"Bar").value=n;$(lang+"Score").textContent=n?"Média dos melhores resultados: "+Math.round(entries.reduce((sum,row)=>sum+row.best,0)/n/25*100)+"%":"Nenhuma unidade concluída ainda.";});
+ if(window.LanguageRanks){window.LanguageRanks.render($("rankPanel"),results[0],"pt");window.LanguageRanks.render($("rankPanelEs"),results[2],"es");if(germanAllowed)window.LanguageRanks.render($("rankPanelDe"),results[1],"de");}else{$("rankPanel").textContent="Patentes indisponíveis. Atualize a página.";} 
  $("progressStatus").textContent="";
- }catch(e){$("rankPanel").textContent="Não foi possível calcular a patente.";$("rankPanelDe").textContent="Não foi possível calcular a patente."; $("progressStatus").textContent="Não foi possível carregar o progresso. Atualize a página.";}
+ }catch(e){$("rankPanel").textContent="Não foi possível calcular a patente.";$("rankPanelDe").textContent="Não foi possível calcular a patente.";$("rankPanelEs").textContent="Não foi possível calcular a patente."; $("progressStatus").textContent="Não foi possível carregar o progresso. Atualize a página.";}
 }
 if(!client){status("Serviço de contas indisponível. Tente atualizar a página.");return;}
 await api.ready;
@@ -91,5 +92,5 @@ $("rankingPrivacy").addEventListener("submit",e=>{e.preventDefault();action(asyn
 $("logout").onclick=()=>action(async()=>{const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;status("Você saiu da conta.");await render();});
 $("recovery").addEventListener("submit",e=>{e.preventDefault();action(async()=>{const {error}=await client.auth.updateUser({password:$("newPassword").value});if(error)throw error;recoveryMode=false;$("newPassword").value="";history.replaceState(null,"",location.pathname);status("Senha atualizada.");await render();});});
 })();
-</script><script src="site-language.js?v=20261129-german-private" defer></script>
+</script><script src="site-language.js?v=20261205-es" defer></script>
 </body></html>
