@@ -165,8 +165,67 @@
         try { return JSON.parse(localStorage.getItem("dept-testes-v1-"+id) || "null"); }
         catch (_) { return null; }
       }
+       
+      const errorLanguage = "de";
+      const errorStorage = "vocabulary-errors-v1-" + errorLanguage;
+      let errorWrites = Promise.resolve(), errorWriteFailed = false;
+      const errorIds = new WeakMap();
+      function indexErrorWords() {
+        units.forEach(u => u.palavras.forEach((w,i) => errorIds.set(w, String(u.id)+":"+i)));
+      }
+      function guestErrors() { return JSON.parse(localStorage.getItem(errorStorage)||"{}"); }
+      function recordError(word, good, review, owner) {
+        if(good && !review) return;
+        const id=errorIds.get(word);
+        if(!id) return;
+        errorWrites=errorWrites.then(async()=>{
+          if(owner) {
+            if(profile.user?.id!==owner) throw new Error("Account changed");
+            const table=()=>profile.client.from("vocabulary_errors");
+            const filter=q=>q.eq("user_id",owner).eq("language",errorLanguage).eq("word_id",id);
+            if(good) {
+              const {error}=await filter(table().delete()); if(error) throw error;
+            } else {
+              const {data,error}=await filter(table().select("error_count")).maybeSingle(); if(error) throw error;
+              const {error:failure}=await table().upsert({user_id:owner,language:errorLanguage,word_id:id,error_count:(data?.error_count||0)+1,last_error_at:new Date().toISOString()},{onConflict:"user_id,language,word_id"}); if(failure) throw failure;
+            }
+          } else {
+            const rows=guestErrors();
+            if(good) delete rows[id]; else rows[id]=(rows[id]||0)+1;
+            localStorage.setItem(errorStorage,JSON.stringify(rows));
+          }
+        }).catch(e=>{errorWriteFailed=true;console.error("Vocabulary error save failed",e);status("Não foi possível salvar todos os erros de vocabulário.");});
+      }
+      async function reviewWords() {
+        await errorWrites;
+        let ids=[];
+        if(accountMode) {
+          if(profile.user?.id!==accountId) throw new Error("Account changed");
+          for(let offset=0;;offset+=500) {
+            const {data,error}=await profile.client.from("vocabulary_errors").select("word_id").eq("user_id",accountId).eq("language",errorLanguage).order("word_id").range(offset,offset+499);
+            if(error) throw error;
+            ids.push(...data.map(x=>x.word_id)); if(data.length<500) break;
+          }
+        } else ids=Object.keys(guestErrors());
+        const wanted=new Set(ids);
+        return units.flatMap(u=>u.palavras.filter(w=>wanted.has(errorIds.get(w))));
+      }
+      function renderErrorReview() {
+        const b=document.createElement("button"); b.type="button"; b.className="unit";
+        const langUI=document.documentElement.lang.toLowerCase();
+        const labels=langUI.startsWith("fr")?["Pratiquer mes erreurs","mots à réviser","Impossible de charger les erreurs"]:langUI.startsWith("en")?["Practise my mistakes","words to review","Could not load mistakes"]:["Praticar meus erros","palavras para revisar","Não foi possível carregar os erros"];
+        const title=document.createElement("div");title.className="unit-name";title.textContent=labels[0];
+        const count=document.createElement("div");count.className="unit-sub";count.textContent="…";
+        b.append(title,count);grid.appendChild(b);b.disabled=true;
+        const refresh=async()=>{try{const words=await reviewWords();count.textContent=words.length+" "+labels[1];b.disabled=!words.length;return words;}catch(e){count.textContent=labels[2];b.disabled=false;return null;}};
+        b.onclick=async()=>{b.disabled=true;const words=await refresh();if(words?.length)start({id:"errors",titulo:labels[0],palavras:words,review:true});};
+        refresh();
+      }
+
       function renderUnits() {
         grid.replaceChildren();
+        indexErrorWords();
+        renderErrorReview();
         units.forEach(unit => {
           const b = document.createElement("button");
           b.type="button"; b.className="unit";
@@ -194,8 +253,8 @@
         exercise.classList.remove("hidden");
         $("questionArea").classList.remove("hidden");
         $("completion").classList.add("hidden");
-        $("unitTitle").textContent = "Unidade "+String(unit.id).padStart(2,"0")+" · "+unit.titulo;
-        history.replaceState(null,"","#unidade-"+unit.id);
+        $("unitTitle").textContent = unit.review ? unit.titulo : "Unidade "+String(unit.id).padStart(2,"0")+" · "+unit.titulo;
+        history.replaceState(null,"",unit.review?"#erros":"#unidade-"+unit.id);
         showNext();
         window.scrollTo({top:0,behavior:"auto"});
       }
@@ -219,9 +278,9 @@
         answer.focus();
       }
       function progress() {
-        $("progress").textContent=game.seen.size+" de 25 palavras vistas";
+        $("progress").textContent=game.seen.size+" de "+game.unit.palavras.length+" palavras vistas";
         $("pending").textContent=(game.queue.length+(game.answered?0:1))+" pendente(s)";
-        $("progressFill").style.width=(game.seen.size/25*100)+"%";
+        $("progressFill").style.width=(game.seen.size/game.unit.palavras.length*100)+"%";
       }
       function evaluate(event) {
         event.preventDefault();
@@ -234,6 +293,7 @@
         game.attempts++;
         const german=normalizeGerman(written);
         const good=german===normalizeGerman(word.de)||Boolean(word.artigo&&german===normalizeGerman(word.artigo+" "+word.de));
+        recordError(word,good,!!game.unit.review,game.accountId);
         if(good && first) game.firstRight++;
         if(!good) game.queue.push(word);
         const solution=(word.artigo?word.artigo+" ":"")+word.de+(word.plural?" · plural: "+word.plural:"");
@@ -259,6 +319,13 @@
         const again=document.createElement("button");again.className="primary";again.textContent="Refazer esta unidade";
         again.addEventListener("click",()=>start(game.unit));
         completion.append(icon,title,stats,again);
+        if(game.unit.review) {
+          title.textContent=game.unit.titulo;
+          stats.textContent=game.firstRight+" / "+game.unit.palavras.length;
+          again.textContent="Voltar";again.replaceWith(again.cloneNode(true));completion.lastElementChild.onclick=showSelection;
+          errorWrites.then(()=>{if(errorWriteFailed){const warning=document.createElement("p");warning.textContent="Não foi possível salvar todos os erros de vocabulário.";completion.append(warning);}});
+          return;
+        }
         const unitId=game.unit.id, score=game.firstRight;
         if(game.accountMode) {
           const note=document.createElement("p");note.setAttribute("role","status");note.textContent="Salvando no perfil…";completion.append(note);
