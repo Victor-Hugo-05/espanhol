@@ -51,7 +51,9 @@
   const $ = id => document.getElementById(id);
   const setup = $("setup"), game = $("game");
   const regularVerbs = $("regularVerbs"), irregularVerbs = $("irregularVerbs");
-  const categorySelect = $("categorySelect"), questionCount = $("questionCount");
+  const tenseChecks = Array.from(document.querySelectorAll('input[name="verbTense"]'));
+  const categorySelect = $("categorySelect"); // compatibility with cached HTML
+  const questionCount = $("questionCount");
   const availableCount = $("availableCount"), loadStatus = $("verbLoadStatus");
   const startBtn = $("startVerbBtn"), progress = $("verbProgress"), score = $("verbScore");
   const english = $("englishSentence"), portuguese = $("portugueseSentence");
@@ -108,8 +110,9 @@
   }
 
   function getPool() {
+    const selectedTenses = new Set(tenseChecks.filter(el => el.checked).map(el => el.value));
     return questions.filter(q =>
-      (categorySelect.value === "all" || q.category === categorySelect.value) &&
+      (categorySelect ? (categorySelect.value === "all" || q.category === categorySelect.value) : selectedTenses.has(q.category)) &&
       ((q.type === "regular" && regularVerbs.checked) ||
        (q.type === "irregular" && irregularVerbs.checked))
     );
@@ -277,7 +280,7 @@
   }
 
   startBtn.addEventListener("click", startGame);
-  [regularVerbs, irregularVerbs, categorySelect].forEach(el =>
+  [regularVerbs, irregularVerbs, ...tenseChecks, ...(categorySelect ? [categorySelect] : [])].forEach(el =>
     el.addEventListener("change", updateAvailableCount));
   checkBtn.addEventListener("click", checkAnswer);
   nextBtn.addEventListener("click", showQuestion);
