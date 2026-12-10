@@ -28,22 +28,21 @@
         </label>
       </fieldset>
 
-      <label for="categorySelect">Tempo verbal</label>
-      <select id="categorySelect">
-        <option value="all">Todos os tempos verbais</option>
-        <option value="present">Presente do indicativo</option>
-        <option value="preterite">Pretérito perfeito</option>
-        <option value="gerund">Gerúndio</option>
-        <option value="participle">Particípio passado</option>
-        <option value="pronominal">Verbos reflexivos / pronominais</option>
-        <option value="future_preterite">Futuro do pretérito</option>
-        <option value="present_subjunctive">Presente do subjuntivo</option>
-        <option value="imperfect_subjunctive">Pretérito imperfeito do subjuntivo</option>
-        <option value="conditional">PIS + Futuro do pretérito</option>
-        <option value="imperative">Imperativo (afirmativo e negativo)</option>
-        <option value="futuro_subjuntivo">Futuro do subjuntivo</option>
-        <option value="futuro_presente">Futuro do presente</option>
-      </select>
+      <fieldset class="verb-checks">
+        <legend>Quais tempos verbais você quer praticar?</legend>
+        <label class="verb-check-option"><input type="checkbox" name="verbTense" value="present" checked><span>Presente do indicativo</span></label>
+        <label class="verb-check-option"><input type="checkbox" name="verbTense" value="preterite" checked><span>Pretérito perfeito</span></label>
+        <label class="verb-check-option"><input type="checkbox" name="verbTense" value="gerund" checked><span>Gerúndio</span></label>
+        <label class="verb-check-option"><input type="checkbox" name="verbTense" value="participle" checked><span>Particípio passado</span></label>
+        <label class="verb-check-option"><input type="checkbox" name="verbTense" value="pronominal" checked><span>Verbos reflexivos / pronominais</span></label>
+        <label class="verb-check-option"><input type="checkbox" name="verbTense" value="future_preterite" checked><span>Futuro do pretérito</span></label>
+        <label class="verb-check-option"><input type="checkbox" name="verbTense" value="present_subjunctive" checked><span>Presente do subjuntivo</span></label>
+        <label class="verb-check-option"><input type="checkbox" name="verbTense" value="imperfect_subjunctive" checked><span>Pretérito imperfeito do subjuntivo</span></label>
+        <label class="verb-check-option"><input type="checkbox" name="verbTense" value="conditional" checked><span>PIS + Futuro do pretérito</span></label>
+        <label class="verb-check-option"><input type="checkbox" name="verbTense" value="imperative" checked><span>Imperativo (afirmativo e negativo)</span></label>
+        <label class="verb-check-option"><input type="checkbox" name="verbTense" value="futuro_subjuntivo" checked><span>Futuro do subjuntivo</span></label>
+        <label class="verb-check-option"><input type="checkbox" name="verbTense" value="futuro_presente" checked><span>Futuro do presente</span></label>
+      </fieldset>
 
       <label for="questionCount">Número de perguntas</label>
       <input id="questionCount" type="number" min="1" max="1100" value="20" inputmode="numeric">
@@ -74,7 +73,7 @@
       <button id="restartVerbBtn" type="button" style="display:none;">Voltar aos filtros</button>
     </section>
   </main>
-  <script src="verb-challenge.js?v=20261117-3" defer></script>
+  <script src="verb-challenge.js?v=20261210-tense-checks" defer></script>
 <script src="site-language.js?v=20261128-1" defer></script>
 </body>
 </html>
