@@ -172,8 +172,8 @@
         units.forEach(u => u.palavras.forEach((w,i) => errorIds.set(w, String(u.id)+":"+i)));
       }
       function guestErrors() { return JSON.parse(localStorage.getItem(errorStorage)||"{}"); }
-      function recordError(word, good, review, owner) {
-        if(good && !review) return;
+      function recordError(word, good, review, owner, first) {
+        if(good && (!review || !first)) return;
         const id=errorIds.get(word);
         if(!id) return;
         errorWrites=errorWrites.then(async()=>{
@@ -290,7 +290,7 @@
         game.seen.add(word);
         game.attempts++;
         const good=written===normalize(word.pt);
-        recordError(word,good,!!game.unit.review,game.accountId);
+        recordError(word,good,!!game.unit.review,game.accountId,first);
         if(good && first) game.firstRight++;
         if(!good) game.queue.push(word);
         feedback.textContent=good ? "✅ Correto! "+word.pt : "❌ Resposta correta: "+word.pt+". Esta palavra vai reaparecer no fim do treino.";
